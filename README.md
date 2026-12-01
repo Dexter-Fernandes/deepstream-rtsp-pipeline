@@ -195,7 +195,7 @@ These are standalone TRT engine timings on the GTX 1660 Ti (640×640, `trtexec`,
 
 - FP16 is 1.52× faster than FP32, not the often-quoted 2×. The 1660 Ti (Turing, SM 75) has no Tensor Cores, so the gain comes from halved memory bandwidth, not faster compute.
 - FP16 saves no inference VRAM (358 vs 357 MB). Weights are a small part of the runtime working set, and activations dominate. The engine on disk is 43% smaller. That matters for OTA fleet updates (≈23 GB saved per 5,000-sensor rollout), not for runtime headroom.
-- The decode plugin adds ~0.1 ms, almost all of it kernel-launch overhead rather than compute. YOLO26n is NMS-free and emits only 300 pre-decoded boxes, so the kernel has little to do. M2.6 adds a YOLOv8n plugin (8400 candidates + DFL + NMS) to show where this pattern pays off.
+- The decode plugin adds ~0.1 ms, almost all of it kernel-launch overhead rather than compute. YOLO26n is NMS-free and emits only 300 pre-decoded boxes, so the kernel has little to do. The deferred M2.6 YOLOv8n plugin (8400 candidates + DFL + NMS) would show where this pattern pays off.
 
 ### Accuracy validation
 
@@ -322,8 +322,7 @@ YOLO26n FP16 runs end-to-end through DeepStream with a C++ TRT decode plugin. Th
 |-----|--------|------------|
 | Jetson / nvargus | No Jetson hardware available | `docs/jetson-upgrade.md`: component diff table (x86 dGPU → JetPack), nvargus CSI path, INT8 on Jetson, TDP modes |
 | INT8 quantisation | The GTX 1660 Ti has no Tensor Cores, so INT8 gives no hardware speedup | Documented in `models/convert.py`. INT8 would be enabled on a Jetson AGX Orin or an RTX-class GPU |
-| GPU smoke tests | They need a GPU runner, and they were written last to avoid slow CI | Planned M3.4 via `pytest --gpu` and `tests/smoke/` |
-| Decode plugin shows little gain on YOLO26n | YOLO26n is NMS-free (300 pre-decoded boxes), so the kernel does ~0.006 ms of work. The accuracy comparison is between two separately compiled TRT graphs, not a controlled kernel isolation | M2.6: a YOLOv8n plugin (8,400 candidates + DFL + NMS) shows where the pattern pays off |
+| Decode plugin shows little gain on YOLO26n | YOLO26n is NMS-free (300 pre-decoded boxes), so the kernel does ~0.006 ms of work. The accuracy comparison is between two separately compiled TRT graphs, not a controlled kernel isolation | M2.6 (deferred): a YOLOv8n plugin (8,400 candidates + DFL + NMS) would show where the pattern pays off |
 | DeepSORT tracker | Its Re-ID model exceeds the 6 GB VRAM ceiling | Documented in the M3 tracker comparison rationale. ByteTrack is recommended instead |
 | RTSP NTP discontinuities | DeepStream can emit an isolated zero-NTP frame after clock acquisition | Fusion fails closed, advances liveness without evidence, rate-limits the transition, and resumes only after a valid timestamp |
 | Whole-run MTMC history | The authoritative final map needs compact support and co-occurrence statistics that grow with the number of unique tracklets | Live observations and published IDs stay TTL-bounded. Rotate or finalise very long capture sessions |
