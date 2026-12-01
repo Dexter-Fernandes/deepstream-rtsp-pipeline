@@ -1,0 +1,184 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 1072" width="920" height="1072" role="img" aria-labelledby="t d">
+<title id="t">DeepStream pipeline architecture</title>
+<desc id="d">mediamtx serves three RTSP streams. Each goes through its own source bin (rtspsrc, rtph264depay, nvv4l2decoder, queue) into nvstreammux, which batches three frames. The batch runs through nvinfer (YOLO26n FP16 with the yolo26_decode plugin), nvtracker, an optional ReID SGIE and nvstreamdemux, with Python probes after nvinfer and for MTMC. Each source then gets its own output branch (queue, nvvideoconvert to RGBA unified memory, nvdsosd with a blur and CSV probe, nvrtspoutsinkbin on ports 8556 to 8558).</desc>
+<style>
+text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; fill: #1D2733; }
+.el { font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace; font-size: 14px; }
+.big { font-size: 15px; font-weight: 600; }
+.mono { font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace; font-size: 11.5px; fill: #5B6675; }
+.sub { font-size: 12px; fill: #5B6675; }
+.stage { font-size: 14px; font-weight: 600; }
+.note { font-size: 12px; fill: #1D2733; }
+.b { font-weight: 600; }
+.chip { fill: #FFFFFF; stroke: #1D2733; stroke-width: 1.25; }
+.block { fill: #FFFFFF; stroke: #1D2733; stroke-width: 1.5; }
+.dashed { stroke-dasharray: 6 4; }
+.bin { fill: #E4E8ED; }
+.leg { font-size: 12.5px; fill: #1D2733; }
+</style>
+<defs>
+<marker id="a-8C96A3" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#8C96A3"/></marker>
+<marker id="a-2C5BD3" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#2C5BD3"/></marker>
+<marker id="a-A8337F" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#A8337F"/></marker>
+<marker id="s-2C5BD3" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#2C5BD3"/></marker>
+</defs>
+<rect x="1" y="1" width="918" height="1070" rx="14" fill="#F3F5F7" stroke="#D5DBE2"/>
+<text x="32" y="58" class="stage" text-anchor="start">mediamtx</text>
+<text x="32" y="75" class="sub" text-anchor="start">RTSP server</text>
+<rect x="222" y="28" width="596" height="68" rx="10" class="block"/>
+<text x="320" y="56" class="el" text-anchor="middle">stream0</text>
+<text x="320" y="76" class="sub" text-anchor="middle">WildTrack cam1</text>
+<text x="520" y="56" class="el" text-anchor="middle">stream1</text>
+<text x="520" y="76" class="sub" text-anchor="middle">WildTrack cam2</text>
+<text x="720" y="56" class="el" text-anchor="middle">stream2</text>
+<text x="720" y="76" class="sub" text-anchor="middle">WildTrack cam3</text>
+<text x="32" y="140" class="stage" text-anchor="start">Source bin</text>
+<text x="32" y="157" class="sub" text-anchor="start">one per stream</text>
+<rect x="222" y="118" width="196" height="186" rx="8" class="bin"/>
+<line x1="320" y1="96" x2="320" y2="131" stroke="#8C96A3" stroke-width="1.75" marker-end="url(#a-8C96A3)"/>
+<rect x="232.0" y="132" width="176" height="28" rx="3" class="chip"/>
+<text x="320" y="151.0" class="el" text-anchor="middle">rtspsrc</text>
+<rect x="232.0" y="176" width="176" height="28" rx="3" class="chip"/>
+<text x="320" y="195.0" class="el" text-anchor="middle">rtph264depay</text>
+<rect x="232.0" y="220" width="176" height="28" rx="3" class="chip"/>
+<text x="320" y="239.0" class="el" text-anchor="middle">nvv4l2decoder</text>
+<rect x="232.0" y="264" width="176" height="28" rx="3" class="chip"/>
+<text x="320" y="283.0" class="el" text-anchor="middle">queue</text>
+<line x1="320" y1="160" x2="320" y2="175" stroke="#8C96A3" stroke-width="1.75" marker-end="url(#a-8C96A3)"/>
+<line x1="320" y1="204" x2="320" y2="219" stroke="#8C96A3" stroke-width="1.75" marker-end="url(#a-8C96A3)"/>
+<line x1="320" y1="248" x2="320" y2="263" stroke="#2C5BD3" stroke-width="1.75" marker-end="url(#a-2C5BD3)"/>
+<rect x="422" y="118" width="196" height="186" rx="8" class="bin"/>
+<line x1="520" y1="96" x2="520" y2="131" stroke="#8C96A3" stroke-width="1.75" marker-end="url(#a-8C96A3)"/>
+<rect x="432.0" y="132" width="176" height="28" rx="3" class="chip"/>
+<text x="520" y="151.0" class="el" text-anchor="middle">rtspsrc</text>
+<rect x="432.0" y="176" width="176" height="28" rx="3" class="chip"/>
+<text x="520" y="195.0" class="el" text-anchor="middle">rtph264depay</text>
+<rect x="432.0" y="220" width="176" height="28" rx="3" class="chip"/>
+<text x="520" y="239.0" class="el" text-anchor="middle">nvv4l2decoder</text>
+<rect x="432.0" y="264" width="176" height="28" rx="3" class="chip"/>
+<text x="520" y="283.0" class="el" text-anchor="middle">queue</text>
+<line x1="520" y1="160" x2="520" y2="175" stroke="#8C96A3" stroke-width="1.75" marker-end="url(#a-8C96A3)"/>
+<line x1="520" y1="204" x2="520" y2="219" stroke="#8C96A3" stroke-width="1.75" marker-end="url(#a-8C96A3)"/>
+<line x1="520" y1="248" x2="520" y2="263" stroke="#2C5BD3" stroke-width="1.75" marker-end="url(#a-2C5BD3)"/>
+<rect x="622" y="118" width="196" height="186" rx="8" class="bin"/>
+<line x1="720" y1="96" x2="720" y2="131" stroke="#8C96A3" stroke-width="1.75" marker-end="url(#a-8C96A3)"/>
+<rect x="632.0" y="132" width="176" height="28" rx="3" class="chip"/>
+<text x="720" y="151.0" class="el" text-anchor="middle">rtspsrc</text>
+<rect x="632.0" y="176" width="176" height="28" rx="3" class="chip"/>
+<text x="720" y="195.0" class="el" text-anchor="middle">rtph264depay</text>
+<rect x="632.0" y="220" width="176" height="28" rx="3" class="chip"/>
+<text x="720" y="239.0" class="el" text-anchor="middle">nvv4l2decoder</text>
+<rect x="632.0" y="264" width="176" height="28" rx="3" class="chip"/>
+<text x="720" y="283.0" class="el" text-anchor="middle">queue</text>
+<line x1="720" y1="160" x2="720" y2="175" stroke="#8C96A3" stroke-width="1.75" marker-end="url(#a-8C96A3)"/>
+<line x1="720" y1="204" x2="720" y2="219" stroke="#8C96A3" stroke-width="1.75" marker-end="url(#a-8C96A3)"/>
+<line x1="720" y1="248" x2="720" y2="263" stroke="#2C5BD3" stroke-width="1.75" marker-end="url(#a-2C5BD3)"/>
+<path d="M320 292 V304 C320 326 510 322 510 345" fill="none" stroke="#2C5BD3" stroke-width="1.75" marker-end="url(#s-2C5BD3)"/>
+<path d="M520 292 V304 C520 326 520 322 520 345" fill="none" stroke="#2C5BD3" stroke-width="1.75" marker-end="url(#s-2C5BD3)"/>
+<path d="M720 292 V304 C720 326 530 322 530 345" fill="none" stroke="#2C5BD3" stroke-width="1.75" marker-end="url(#s-2C5BD3)"/>
+<text x="32" y="368" class="stage" text-anchor="start">Shared inference</text>
+<text x="32" y="385" class="sub" text-anchor="start">one batch, N=3</text>
+<rect x="370" y="346" width="300" height="46" rx="6" class="block"/>
+<text x="520" y="367" class="el big" text-anchor="middle">nvstreammux</text>
+<text x="520" y="384" class="sub" text-anchor="middle">batches one frame per source</text>
+<line x1="510" y1="392" x2="510" y2="421" stroke="#2C5BD3" stroke-width="1.75" marker-end="url(#s-2C5BD3)"/>
+<line x1="520" y1="392" x2="520" y2="421" stroke="#2C5BD3" stroke-width="1.75" marker-end="url(#s-2C5BD3)"/>
+<line x1="530" y1="392" x2="530" y2="421" stroke="#2C5BD3" stroke-width="1.75" marker-end="url(#s-2C5BD3)"/>
+<rect x="370" y="422" width="300" height="62" rx="6" class="block"/>
+<text x="520" y="443" class="el big" text-anchor="middle">nvinfer</text>
+<text x="520" y="460" class="sub" text-anchor="middle">YOLO26n FP16 + yolo26_decode plugin</text>
+<text x="520" y="476" class="mono" text-anchor="middle">network-type=100, output-tensor-meta=1</text>
+<line x1="510" y1="484" x2="510" y2="513" stroke="#2C5BD3" stroke-width="1.75" marker-end="url(#s-2C5BD3)"/>
+<line x1="520" y1="484" x2="520" y2="513" stroke="#2C5BD3" stroke-width="1.75" marker-end="url(#s-2C5BD3)"/>
+<line x1="530" y1="484" x2="530" y2="513" stroke="#2C5BD3" stroke-width="1.75" marker-end="url(#s-2C5BD3)"/>
+<rect x="370" y="514" width="300" height="46" rx="6" class="block"/>
+<text x="520" y="535" class="el big" text-anchor="middle">nvtracker</text>
+<text x="520" y="552" class="sub" text-anchor="middle">NvMultiObjectTracker</text>
+<line x1="510" y1="560" x2="510" y2="589" stroke="#2C5BD3" stroke-width="1.75" marker-end="url(#s-2C5BD3)"/>
+<line x1="520" y1="560" x2="520" y2="589" stroke="#2C5BD3" stroke-width="1.75" marker-end="url(#s-2C5BD3)"/>
+<line x1="530" y1="560" x2="530" y2="589" stroke="#2C5BD3" stroke-width="1.75" marker-end="url(#s-2C5BD3)"/>
+<rect x="370" y="590" width="300" height="46" rx="6" class="block dashed"/>
+<text x="520" y="611" class="el big" text-anchor="middle">nvinfer SGIE (optional)</text>
+<text x="520" y="628" class="sub" text-anchor="middle">ReIdentificationNet, sparse tensor metadata</text>
+<line x1="510" y1="636" x2="510" y2="665" stroke="#2C5BD3" stroke-width="1.75" marker-end="url(#s-2C5BD3)"/>
+<line x1="520" y1="636" x2="520" y2="665" stroke="#2C5BD3" stroke-width="1.75" marker-end="url(#s-2C5BD3)"/>
+<line x1="530" y1="636" x2="530" y2="665" stroke="#2C5BD3" stroke-width="1.75" marker-end="url(#s-2C5BD3)"/>
+<rect x="370" y="666" width="300" height="46" rx="6" class="block"/>
+<text x="520" y="687" class="el big" text-anchor="middle">nvstreamdemux</text>
+<text x="520" y="704" class="sub" text-anchor="middle">src_0, src_1, src_2</text>
+<line x1="535" y1="499" x2="688" y2="499" stroke="#D98A00" stroke-width="1.5"/>
+<circle cx="520" cy="499" r="5" fill="#D98A00" stroke="#F3F5F7" stroke-width="2"/>
+<text x="696" y="503" class="note b" text-anchor="start">Python probe on nvinfer src pad</text>
+<text x="696" y="519" class="note" text-anchor="start">reads the xywh tensor into</text>
+<text x="696" y="535" class="note" text-anchor="start">NvDsObjectMeta, 80 COCO classes</text>
+<line x1="535" y1="651" x2="688" y2="651" stroke="#D98A00" stroke-width="1.5"/>
+<circle cx="520" cy="651" r="5" fill="#D98A00" stroke="#F3F5F7" stroke-width="2"/>
+<text x="696" y="655" class="note b" text-anchor="start">MTMC probe</text>
+<text x="696" y="671" class="note" text-anchor="start">atomic mux batch → ground plane</text>
+<text x="696" y="687" class="note" text-anchor="start">→ immutable global-ID map</text>
+<rect x="222" y="770" width="196" height="218" rx="8" class="bin"/>
+<rect x="422" y="770" width="196" height="218" rx="8" class="bin"/>
+<rect x="622" y="770" width="196" height="218" rx="8" class="bin"/>
+<path d="M510 712 C510 736 320 742 320 783" fill="none" stroke="#2C5BD3" stroke-width="1.75" marker-end="url(#a-2C5BD3)"/>
+<path d="M520 712 C520 736 520 742 520 783" fill="none" stroke="#2C5BD3" stroke-width="1.75" marker-end="url(#a-2C5BD3)"/>
+<path d="M530 712 C530 736 720 742 720 783" fill="none" stroke="#2C5BD3" stroke-width="1.75" marker-end="url(#a-2C5BD3)"/>
+<text x="32" y="806" class="stage" text-anchor="start">Output branch</text>
+<text x="32" y="823" class="sub" text-anchor="start">one per stream</text>
+<rect x="232.0" y="784" width="176" height="28" rx="3" class="chip"/>
+<text x="320" y="803.0" class="el" text-anchor="middle">queue</text>
+<line x1="320" y1="812" x2="320" y2="827" stroke="#2C5BD3" stroke-width="1.75" marker-end="url(#a-2C5BD3)"/>
+<rect x="232.0" y="828" width="176" height="40" rx="3" class="chip"/>
+<text x="320" y="845" class="el" text-anchor="middle">nvvideoconvert</text>
+<text x="320" y="861" class="sub" text-anchor="middle">RGBA, unified memory</text>
+<line x1="320" y1="868" x2="320" y2="891" stroke="#A8337F" stroke-width="1.75" marker-end="url(#a-A8337F)"/>
+<rect x="232.0" y="892" width="176" height="28" rx="3" class="chip"/>
+<text x="320" y="911.0" class="el" text-anchor="middle">nvdsosd</text>
+<line x1="320" y1="920" x2="320" y2="935" stroke="#A8337F" stroke-width="1.75" marker-end="url(#a-A8337F)"/>
+<rect x="232.0" y="936" width="176" height="40" rx="3" class="chip"/>
+<text x="320" y="953" class="el" text-anchor="middle">nvrtspoutsinkbin</text>
+<text x="320" y="969" class="sub" text-anchor="middle">RTSP out, port 8556</text>
+<line x1="320" y1="976" x2="320" y2="1003" stroke="#8C96A3" stroke-width="1.75" marker-end="url(#a-8C96A3)"/>
+<rect x="432.0" y="784" width="176" height="28" rx="3" class="chip"/>
+<text x="520" y="803.0" class="el" text-anchor="middle">queue</text>
+<line x1="520" y1="812" x2="520" y2="827" stroke="#2C5BD3" stroke-width="1.75" marker-end="url(#a-2C5BD3)"/>
+<rect x="432.0" y="828" width="176" height="40" rx="3" class="chip"/>
+<text x="520" y="845" class="el" text-anchor="middle">nvvideoconvert</text>
+<text x="520" y="861" class="sub" text-anchor="middle">RGBA, unified memory</text>
+<line x1="520" y1="868" x2="520" y2="891" stroke="#A8337F" stroke-width="1.75" marker-end="url(#a-A8337F)"/>
+<rect x="432.0" y="892" width="176" height="28" rx="3" class="chip"/>
+<text x="520" y="911.0" class="el" text-anchor="middle">nvdsosd</text>
+<line x1="520" y1="920" x2="520" y2="935" stroke="#A8337F" stroke-width="1.75" marker-end="url(#a-A8337F)"/>
+<rect x="432.0" y="936" width="176" height="40" rx="3" class="chip"/>
+<text x="520" y="953" class="el" text-anchor="middle">nvrtspoutsinkbin</text>
+<text x="520" y="969" class="sub" text-anchor="middle">RTSP out, port 8557</text>
+<line x1="520" y1="976" x2="520" y2="1003" stroke="#8C96A3" stroke-width="1.75" marker-end="url(#a-8C96A3)"/>
+<rect x="632.0" y="784" width="176" height="28" rx="3" class="chip"/>
+<text x="720" y="803.0" class="el" text-anchor="middle">queue</text>
+<line x1="720" y1="812" x2="720" y2="827" stroke="#2C5BD3" stroke-width="1.75" marker-end="url(#a-2C5BD3)"/>
+<rect x="632.0" y="828" width="176" height="40" rx="3" class="chip"/>
+<text x="720" y="845" class="el" text-anchor="middle">nvvideoconvert</text>
+<text x="720" y="861" class="sub" text-anchor="middle">RGBA, unified memory</text>
+<line x1="720" y1="868" x2="720" y2="891" stroke="#A8337F" stroke-width="1.75" marker-end="url(#a-A8337F)"/>
+<rect x="632.0" y="892" width="176" height="28" rx="3" class="chip"/>
+<text x="720" y="911.0" class="el" text-anchor="middle">nvdsosd</text>
+<line x1="720" y1="920" x2="720" y2="935" stroke="#A8337F" stroke-width="1.75" marker-end="url(#a-A8337F)"/>
+<rect x="632.0" y="936" width="176" height="40" rx="3" class="chip"/>
+<text x="720" y="953" class="el" text-anchor="middle">nvrtspoutsinkbin</text>
+<text x="720" y="969" class="sub" text-anchor="middle">RTSP out, port 8558</text>
+<line x1="720" y1="976" x2="720" y2="1003" stroke="#8C96A3" stroke-width="1.75" marker-end="url(#a-8C96A3)"/>
+<line x1="212" y1="880" x2="320" y2="880" stroke="#D98A00" stroke-width="1.5"/>
+<circle cx="320" cy="880" r="5" fill="#D98A00" stroke="#F3F5F7" stroke-width="2"/>
+<circle cx="520" cy="880" r="5" fill="#D98A00" stroke="#F3F5F7" stroke-width="2"/>
+<circle cx="720" cy="880" r="5" fill="#D98A00" stroke="#F3F5F7" stroke-width="2"/>
+<text x="204" y="868" class="note b" text-anchor="end">Python probe</text>
+<text x="204" y="884" class="note" text-anchor="end">on each nvdsosd sink pad:</text>
+<text x="204" y="900" class="note" text-anchor="end">blur + CSV write</text>
+<line x1="32" y1="1036" x2="58" y2="1036" stroke="#8C96A3" stroke-width="2.5"/>
+<text x="66" y="1040" class="leg" text-anchor="start">H.264 packets, host memory</text>
+<line x1="251.79999999999998" y1="1036" x2="277.79999999999995" y2="1036" stroke="#2C5BD3" stroke-width="2.5"/>
+<text x="285.79999999999995" y="1040" class="leg" text-anchor="start">Decoded frames, GPU memory (NVMM)</text>
+<line x1="515.6999999999999" y1="1036" x2="541.6999999999999" y2="1036" stroke="#A8337F" stroke-width="2.5"/>
+<text x="549.6999999999999" y="1040" class="leg" text-anchor="start">RGBA frames, CUDA unified memory</text>
+<circle cx="786.3" cy="1036" r="5" fill="#D98A00" stroke="#F3F5F7" stroke-width="2"/>
+<text x="807.3" y="1040" class="leg" text-anchor="start">Python probe</text>
+</svg>

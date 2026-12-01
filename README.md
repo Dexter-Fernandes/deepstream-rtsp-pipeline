@@ -52,28 +52,7 @@ The backing artefacts are `metrics/results/{stability_live,throughput_unthrottle
 
 ## Pipeline architecture
 
-```
-mediamtx (RTSP server)
-  ├─ stream0 (Wildtrack cam1)  ──┐
-  ├─ stream1 (Wildtrack cam2)  ──┤
-  └─ stream2 (Wildtrack cam3)  ──┘
-
-Per-source source bins (× 3):
-  rtspsrc → rtph264depay → nvv4l2decoder → queue ──→ nvstreammux.sink_{i}
-
-Shared inference chain (batched, N=3):
-  nvstreammux → nvinfer (YOLO26n FP16 + yolo26_decode plugin, network-type=100, output-tensor-meta=1)
-             ← [nvinfer SRC probe: reads xywh tensor → NvDsObjectMeta (80 COCO classes)]
-             → nvtracker (NvMultiObjectTracker)
-             → optional nvinfer SGIE (ReIdentificationNet, sparse tensor metadata)
-             ← [MTMC probe: atomic mux batch → ground plane → immutable global-ID map]
-             → nvstreamdemux
-
-Per-source output branches (× 3):
-  demux.src_{i} → queue → nvvideoconvert (RGBA, unified mem)
-               → nvdsosd ← [Python probe: blur + CSV write]
-               → nvrtspoutsinkbin (ports 8556/8557/8558)
-```
+![Pipeline architecture: mediamtx serves three RTSP streams into per-source source bins, nvstreammux batches them through nvinfer, nvtracker, an optional ReID SGIE and nvstreamdemux, then each source gets its own output branch ending in nvrtspoutsinkbin on ports 8556 to 8558. Wire colours show whether frames are in host, GPU or unified memory.](docs/assets/pipeline-architecture.svg)
 
 A single `nvdsosd` on the batched buffer draws only on source 0, so each branch needs its own. This placement mirrors NVIDIA's `deepstream-demux-multi-in-multi-out` reference topology.
 
